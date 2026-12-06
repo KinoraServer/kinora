@@ -19,7 +19,9 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@tanstack/react-hotkeys": "0.22.0",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "hls.js": "^1.7.4",
     "i18next": "^27.0.1",

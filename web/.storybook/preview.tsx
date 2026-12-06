@@ -27,13 +27,7 @@ const withTheme: Decorator = (Story, { globals }) => (
 );
 
 /** Device-local settings the app keeps in localStorage. Cleared so every story starts the same. */
-const STORAGE_KEYS = [
-  "kinora.theme",
-  "kinora.theme-mode",
-  "kinora.subtitles",
-  "kinora.subtitle-offset",
-  "kinora.sidebar",
-];
+const STORAGE_KEYS = ["kinora.theme", "kinora.theme-mode", "kinora.subtitles", "kinora.subtitle-offset"];
 
 const preview: Preview = {
   decorators: [withTheme],
@@ -42,6 +36,8 @@ const preview: Preview = {
   // and a fake server. The returned function undoes it afterwards.
   beforeEach: ({ parameters, globals }) => {
     for (const key of STORAGE_KEYS) localStorage.removeItem(key);
+    // The sidebar remembers being collapsed in a cookie (shadcn's sidebar_state).
+    document.cookie = "sidebar_state=; path=/; max-age=0";
     const restore = installMockApi({
       ...defaultApi((globals.theme as string) ?? "kinora"),
       ...(parameters.api as MockApi),

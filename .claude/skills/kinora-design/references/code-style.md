@@ -32,8 +32,11 @@ Commits (commit-msg hook). Match those first, then this file.
 
 ## Naming and structure
 
-- Composite primitives follow shadcn/ui's composable shape and names
-  (`SidebarProvider`, `Sidebar`, `SidebarMenuButton asChild`, `useSidebar`,
-  `data-slot="sidebar-*"`) but are written without Radix or cva: `asChild`
-  uses the small `Slot` in `ui/sidebar.tsx`. Copy that pattern instead of
-  adding a component library.
+- shadcn/ui components come from the shadcn CLI with the Base UI style
+  (`web/components.json`, style `base-vega`; `pnpm dlx shadcn@latest add <name>`)
+  and land in `web/src/components/shadcn/`, apart from Kinora's own `ui/`
+  primitives (whose Button/Input have a different API). After adding one,
+  point its `cn` import at `@/lib/utils` and run Prettier. Keep the files close
+  to upstream; put Kinora's look in the calling component's classes and in
+  the token mappings in `index.css`. Base UI uses `render={<NavLink … />}`
+  where Radix used `asChild`.

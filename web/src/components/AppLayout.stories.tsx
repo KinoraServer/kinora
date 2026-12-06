@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { SessionProvider } from "@/lib/session";
 import type { Library } from "@/lib/types";
 import { builtinThemes, demoEpisodes, demoLibraries, demoMovies, demoUser } from "@/stories/fixtures";
@@ -61,11 +61,12 @@ export const Home: Story = {
   tags: ["visual"],
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await c.findByText("412");
     if (isPhone()) {
       // Phones: the libraries wait in a closed sheet behind the menu button.
-      await expect(c.getByRole("button", { name: "Show or hide the sidebar" })).toBeVisible();
+      await expect(await c.findByRole("button", { name: "Show or hide the sidebar" })).toBeVisible();
+      await expect(c.queryByText("412")).not.toBeInTheDocument();
     } else {
+      await c.findByText("412");
       await expect(c.getByRole("link", { name: /TV Shows/ })).toBeVisible();
       await expect(await c.findByRole("link", { name: "Manage libraries" })).toBeVisible();
     }
@@ -76,16 +77,19 @@ export const Home: Story = {
 export const LibraryPicked: Story = {
   args: { path: "/library/lib-tv" },
   play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const trigger = c.getByRole("button", { name: "Show or hide the sidebar" });
+    // The phone sheet is a portal, so look in the whole page.
+    const c = within(canvasElement.ownerDocument.body);
     if (isPhone()) {
-      await userEvent.click(trigger);
+      await userEvent.click(c.getByRole("button", { name: "Show or hide the sidebar" }));
       await expect(await c.findByRole("dialog", { name: "Navigation" })).toBeVisible();
     }
     await expect(await c.findByRole("link", { name: /TV Shows/ })).toHaveAttribute("aria-current", "page");
     await userEvent.click(c.getByRole("link", { name: /Anime/ }));
-    await expect(c.getByRole("link", { name: /Anime/ })).toHaveAttribute("aria-current", "page");
-    if (isPhone()) await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    if (isPhone()) {
+      await waitFor(() => expect(c.queryByRole("dialog")).not.toBeInTheDocument());
+    } else {
+      await expect(c.getByRole("link", { name: /Anime/ })).toHaveAttribute("aria-current", "page");
+    }
   },
 };
 
@@ -95,11 +99,13 @@ export const ManyLibraries: Story = {
   args: { path: "/library/lib-3" },
   parameters: { api: { "api/libraries": manyLibraries } },
   play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
+    const c = within(canvasElement.ownerDocument.body);
+    if (isPhone()) await userEvent.click(await c.findByRole("button", { name: "Show or hide the sidebar" }));
     await c.findAllByText("Documentaries 8");
-    if (isPhone()) await userEvent.click(c.getByRole("button", { name: "Show or hide the sidebar" }));
     const list = canvasElement.ownerDocument.querySelector<HTMLElement>(
-      isPhone() ? "[role=dialog] [data-slot=sidebar-content]" : "aside[data-slot=sidebar] [data-slot=sidebar-content]",
+      isPhone()
+        ? "[role=dialog] [data-slot=sidebar-content]"
+        : "[data-slot=sidebar-container] [data-slot=sidebar-content]",
     );
     await expect(list).not.toBeNull();
     await expect(list!.scrollHeight).toBeGreaterThan(list!.clientHeight);
@@ -113,11 +119,13 @@ export const Collapsed: Story = {
     const c = within(canvasElement);
     await c.findByText("412");
     await userEvent.click(c.getByRole("button", { name: "Show or hide the sidebar" }));
-    const aside = canvasElement.ownerDocument.querySelector("aside[data-slot=sidebar]");
+    const aside = canvasElement.ownerDocument.querySelector("[data-slot=sidebar]:not([data-mobile])");
     await expect(aside).toHaveAttribute("data-state", "collapsed");
-    await expect(localStorage.getItem("kinora.sidebar")).toBe("collapsed");
-    // Icons keep their names for screen readers, and a hover tooltip.
-    await expect(c.getByRole("link", { name: /TV Shows/ })).toHaveAttribute("title", "TV Shows");
+    await expect(document.cookie).toContain("sidebar_state=false");
+    // Icons keep their names for screen readers, and show a tooltip on hover.
+    const tv = c.getByRole("link", { name: /TV Shows/ });
+    await userEvent.hover(tv);
+    await waitFor(() => expect(document.querySelector("[data-slot=tooltip-content]")).toHaveTextContent("TV Shows"));
     await userEvent.click(c.getByRole("button", { name: "Show or hide the sidebar" }));
     await expect(aside).toHaveAttribute("data-state", "expanded");
   },
