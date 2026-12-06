@@ -211,6 +211,10 @@ pub const THEME_TOKENS: &[&str] = &[
     "destructive",
     "radius",
     "font-sans",
+];
+
+/// Tokens a theme may set but needn't: the web app falls back to the tokens above.
+pub const OPTIONAL_THEME_TOKENS: &[&str] = &[
     "sidebar",
     "sidebar-foreground",
     "sidebar-accent",
@@ -238,7 +242,7 @@ impl Theme {
             }
         }
         for (k, v) in &self.tokens {
-            if !THEME_TOKENS.contains(&k.as_str()) {
+            if !THEME_TOKENS.contains(&k.as_str()) && !OPTIONAL_THEME_TOKENS.contains(&k.as_str()) {
                 return Err(format!("unknown token {k:?}"));
             }
             if v.len() > 200 || v.contains([';', '{', '}', '<', '>']) {
