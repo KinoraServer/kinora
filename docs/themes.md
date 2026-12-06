@@ -55,6 +55,10 @@ A theme without a pair always uses its own scheme.
 | `destructive` | Delete buttons and errors |
 | `radius` | Corner rounding, e.g. `0.75rem` |
 | `font-sans` | Font stack, e.g. `Inter, system-ui, sans-serif` (the font must be installed on the viewer's device) |
+| `sidebar` / `sidebar-foreground` | The library sidebar's background and text (default: `background` / `foreground`) |
+| `sidebar-accent` / `sidebar-accent-foreground` | Hovered and current sidebar rows (default: `accent` / `accent-foreground`) |
+| `sidebar-border` | The sidebar's edge and divider (default: `border`) |
+| `sidebar-width` | How wide the sidebar is on tablets and computers, e.g. `17rem` (default `15rem`) |
 
 The A–Z rail on library pages is drawn from these too: frosted `card` glass,
 `foreground` letters, `muted-foreground` for letters with no titles and
@@ -65,6 +69,20 @@ controls like scrollbars and the video player.
 
 Any CSS colour works (`#ff7a59`, `rgb(...)`, `oklch(...)`). Values can't
 contain `;`, `{`, `}`, `<` or `>`; invalid files are skipped and logged.
+
+## Sidebar or top bar
+
+Kinora's standard look lists Home and every library in a sidebar on the left
+(a slide-in menu on phones), so servers with many libraries can scroll through
+them. A theme that prefers the older look, with libraries as tabs in the
+header, adds `"nav": "top"`:
+
+```json
+{ "id": "sunset", "name": "Sunset", "nav": "top", "tokens": { ... } }
+```
+
+Leave it out (or write `"nav": "sidebar"`) for the sidebar. For a completely
+different navigation, write an app skin (below).
 
 ## Player style
 

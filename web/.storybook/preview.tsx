@@ -27,7 +27,13 @@ const withTheme: Decorator = (Story, { globals }) => (
 );
 
 /** Device-local settings the app keeps in localStorage. Cleared so every story starts the same. */
-const STORAGE_KEYS = ["kinora.theme", "kinora.theme-mode", "kinora.subtitles", "kinora.subtitle-offset"];
+const STORAGE_KEYS = [
+  "kinora.theme",
+  "kinora.theme-mode",
+  "kinora.subtitles",
+  "kinora.subtitle-offset",
+  "kinora.sidebar",
+];
 
 const preview: Preview = {
   decorators: [withTheme],

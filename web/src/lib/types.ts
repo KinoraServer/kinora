@@ -176,6 +176,8 @@ export interface Theme {
   pair?: string | null;
   tokens: Record<string, string>;
   player?: { layout?: string | null; options?: Record<string, string> } | null;
+  /** Where the standard look puts the libraries: a sidebar (default) or tabs in the top bar. */
+  nav?: "sidebar" | "top" | null;
 }
 
 /** A custom player skin installed by the server admin (see docs/player-skins.md). */

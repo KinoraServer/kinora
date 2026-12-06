@@ -19,6 +19,7 @@ the theme's colours as CSS variables, and can bundle its own player.
 - [Templates and bindings](#templates-and-bindings)
 - [What a page can read](#what-a-page-can-read)
 - [CSS](#css)
+- [Navigation and the library sidebar](#navigation-and-the-library-sidebar)
 - [Devices and TV remotes](#devices-and-tv-remotes)
 - [Options](#options)
 - [Installing, previewing and sharing](#installing-previewing-and-sharing)
@@ -294,6 +295,50 @@ tune it with variables. Your own CSS still wins over them.
 A tip from the starters: when a grid or flex container holds a rail, give its
 column `minmax(0, 1fr)` (or the rail's row `min-width: 0`), or the rail
 stretches the page instead of scrolling.
+
+## Navigation and the library sidebar
+
+Kinora's standard look puts Home and the libraries in a sidebar (a slide-in
+menu on phones). How much of it you change is up to you:
+
+- **Colours and width only**: no skin needed. A theme sets the `sidebar-*`
+  tokens, or `"nav": "top"` for libraries as tabs in the header
+  ([themes.md](themes.md#sidebar-or-top-bar)).
+- **Pages only**: a skin without `shell.html` keeps Kinora's header and
+  sidebar around its pages.
+- **Your own navigation**: a `shell.html` replaces the header and the sidebar
+  completely. `app.libraries` lists every library, so a scrolling sidebar is a
+  few lines:
+
+```html
+<div class="frame">
+  <nav class="sidebar" aria-label="Libraries" data-kn-focus-group="nav">
+    <a data-kn-link="home">Home</a>
+    <a data-kn-each="app.libraries" data-kn-link="library">
+      <span data-kn-text="name"></span>
+      <small data-kn-text="itemCount"></small>
+    </a>
+  </nav>
+  <main data-kn-slot="outlet"></main>
+</div>
+```
+
+```css
+.frame { display: grid; grid-template-columns: 15rem minmax(0, 1fr); }
+.sidebar {
+  position: sticky; top: 0; height: 100svh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 2px; padding: 8px;
+  background: var(--kn-sidebar); border-right: 1px solid var(--kn-sidebar-border);
+}
+.sidebar a[aria-current="page"] { background: var(--kn-sidebar-accent); color: var(--kn-sidebar-accent-foreground); }
+&[data-device="phone"] .frame { grid-template-columns: minmax(0, 1fr); }
+&[data-device="phone"] .sidebar { display: none; }  /* or a popover menu, see Popovers and ids */
+```
+
+The current library's link gets `aria-current="page"`, each repeated link gets
+`data-kind` (`movies` or `tv`) for icons, and `--kn-sidebar*` colours follow
+the theme like every other token. Keep the `minmax(0, 1fr)` column, or rails
+on the page stretch it instead of scrolling.
 
 ## Devices and TV remotes
 

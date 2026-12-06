@@ -36,6 +36,7 @@ fn theme(id: &str, name: &str, scheme: &str, tokens: &[(&str, &str)]) -> Theme {
         pair: None,
         tokens: tokens.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect::<BTreeMap<_, _>>(),
         player: None,
+        nav: None,
     }
 }
 
