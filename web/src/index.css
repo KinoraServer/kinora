@@ -22,6 +22,18 @@
   --kn-destructive: #f2555a;
   --kn-radius: 0.75rem;
   --kn-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Library sidebar. Themes may set the first six; unset ones follow the tokens above. */
+  --kn-sidebar: var(--kn-background);
+  --kn-sidebar-foreground: var(--kn-foreground);
+  --kn-sidebar-accent: var(--kn-accent);
+  --kn-sidebar-accent-foreground: var(--kn-accent-foreground);
+  --kn-sidebar-border: var(--kn-border);
+  --kn-sidebar-width: 15rem;
+  --kn-sidebar-muted-foreground: var(--kn-muted-foreground);
+  --kn-sidebar-ring: var(--kn-ring);
+  --kn-sidebar-width-icon: 3.5rem;
+  --kn-sidebar-width-mobile: 18rem;
+  --kn-header-height: 4rem;
   /* Video player knobs; a theme's "player.options" can override these. */
   --kn-player-bar-blur: 16px;
   --kn-player-seek-height: 6px;
@@ -44,6 +56,13 @@
   --color-border: var(--kn-border);
   --color-ring: var(--kn-ring);
   --color-destructive: var(--kn-destructive);
+  --color-sidebar: var(--kn-sidebar);
+  --color-sidebar-foreground: var(--kn-sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--kn-sidebar-muted-foreground);
+  --color-sidebar-accent: var(--kn-sidebar-accent);
+  --color-sidebar-accent-foreground: var(--kn-sidebar-accent-foreground);
+  --color-sidebar-border: var(--kn-sidebar-border);
+  --color-sidebar-ring: var(--kn-sidebar-ring);
   --radius-sm: calc(var(--kn-radius) - 4px);
   --radius-md: calc(var(--kn-radius) - 2px);
   --radius-lg: var(--kn-radius);

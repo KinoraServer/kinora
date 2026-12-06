@@ -32,4 +32,8 @@ Commits (commit-msg hook). Match those first, then this file.
 
 ## Naming and structure
 
-- (record decisions here as they're made)
+- Composite primitives follow shadcn/ui's composable shape and names
+  (`SidebarProvider`, `Sidebar`, `SidebarMenuButton asChild`, `useSidebar`,
+  `data-slot="sidebar-*"`) but are written without Radix or cva: `asChild`
+  uses the small `Slot` in `ui/sidebar.tsx`. Copy that pattern instead of
+  adding a component library.

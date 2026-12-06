@@ -161,6 +161,10 @@ pub struct Theme {
     /// look-and-feel knobs. Data only, like the tokens.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub player: Option<PlayerTheme>,
+    /// Where the standard web layout puts the libraries: `"sidebar"` (the
+    /// default) or `"top"` (tabs in the header). App skins ignore it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nav: Option<String>,
 }
 
 /// The `player` block of a theme.
@@ -207,7 +211,16 @@ pub const THEME_TOKENS: &[&str] = &[
     "destructive",
     "radius",
     "font-sans",
+    "sidebar",
+    "sidebar-foreground",
+    "sidebar-accent",
+    "sidebar-accent-foreground",
+    "sidebar-border",
+    "sidebar-width",
 ];
+
+/// Values a theme's `nav` may take.
+pub const THEME_NAV: &[&str] = &["sidebar", "top"];
 
 impl Theme {
     /// Validate a theme from an untrusted file: sane id, known tokens only,
@@ -230,6 +243,11 @@ impl Theme {
             }
             if v.len() > 200 || v.contains([';', '{', '}', '<', '>']) {
                 return Err(format!("invalid value for {k:?}"));
+            }
+        }
+        if let Some(nav) = &self.nav {
+            if !THEME_NAV.contains(&nav.as_str()) {
+                return Err(format!("nav must be \"sidebar\" or \"top\", not {nav:?}"));
             }
         }
         if let Some(player) = &self.player {
@@ -340,6 +358,7 @@ mod tests {
             pair: None,
             tokens: tokens.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
             player: None,
+            nav: None,
         }
     }
 
@@ -381,6 +400,16 @@ mod tests {
         assert!(serde_json::from_str::<Theme>(bad_val).unwrap().validate().is_err());
         let bad_layout = r##"{"id":"p","name":"P","tokens":{},"player":{"layout":"../x"}}"##;
         assert!(serde_json::from_str::<Theme>(bad_layout).unwrap().validate().is_err());
+    }
+
+    #[test]
+    fn nav_and_sidebar_tokens() {
+        let ok = r##"{"id":"n","name":"N","nav":"top","tokens":{"sidebar":"#000","sidebar-width":"18rem"}}"##;
+        assert!(serde_json::from_str::<Theme>(ok).unwrap().validate().is_ok());
+        let bad = r##"{"id":"n","name":"N","nav":"left","tokens":{}}"##;
+        assert!(serde_json::from_str::<Theme>(bad).unwrap().validate().is_err());
+        let none: Theme = serde_json::from_str(r##"{"id":"n","name":"N","tokens":{}}"##).unwrap();
+        assert!(!serde_json::to_string(&none).unwrap().contains("nav"), "omitted when unset");
     }
 
     fn skin(html: &str, css: &str) -> PlayerSkin {

@@ -27,7 +27,16 @@ as the current truth, never as a history.
 
 ## Layout and typography
 
-- (empty — record decisions here as they're made)
+- Navigation: Home and the libraries live in a left sidebar under the sticky
+  header (Plex-style), not in the header, so any number of libraries fits:
+  the list scrolls on its own and shows each library's item count. md and up
+  it collapses to icons (trigger or Ctrl/Cmd+B, remembered per browser); on
+  phones it is a slide-in sheet that closes after picking. Admins get a
+  "Manage libraries" shortcut on the group label. Same page background as the
+  page, separated by a border; the current row uses `sidebar-accent` with a
+  `primary` icon. Themes restyle it with `sidebar-*` tokens or pick the old
+  tabs with `"nav": "top"`; skins replace it via `shell.html`.
+  (`web/src/components/ui/sidebar.tsx`, `AppLayout.tsx`)
 
 ## Components and interaction
 

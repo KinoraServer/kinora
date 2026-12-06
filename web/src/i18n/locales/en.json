@@ -26,7 +26,11 @@
     "account_menu": "Account menu",
     "user_settings": "User Settings",
     "admin_settings": "Admin Settings",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "libraries": "Libraries",
+    "manage_libraries": "Manage libraries",
+    "sidebar": "Navigation",
+    "toggle_sidebar": "Show or hide the sidebar"
   },
   "auth": {
     "username": "Username",
