@@ -17,7 +17,8 @@ import {
   SidebarSeparator,
   SidebarTrigger,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "@/components/shadcn/sidebar";
+import { TooltipProvider } from "@/components/shadcn/tooltip";
 import { Bug, Clapperboard, Home, LogOut, Plus, Search, Settings, Settings2, Tv, UserCog, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,20 +40,25 @@ export function AppLayout() {
   return nav === "top" ? <TopNavLayout /> : <SidebarLayout />;
 }
 
+/** Was the sidebar collapsed last time? The shadcn sidebar remembers it in a cookie. */
+const sidebarWasOpen = () => !/(?:^|;\s*)sidebar_state=false/.test(document.cookie);
+
 function SidebarLayout() {
   const { data: libraries } = useApi<Library[]>("api/libraries");
   return (
-    <SidebarProvider>
-      <AppHeader withTrigger />
-      <div className="flex flex-1">
-        <LibrarySidebar libraries={libraries} />
-        <SidebarInset className="px-4 py-6 sm:px-8">
-          <div className="mx-auto max-w-[1800px]">
-            <Outlet />
-          </div>
-        </SidebarInset>
-      </div>
-    </SidebarProvider>
+    <TooltipProvider>
+      <SidebarProvider defaultOpen={sidebarWasOpen()} className="flex-col">
+        <AppHeader withTrigger />
+        <div className="flex flex-1">
+          <LibrarySidebar libraries={libraries} />
+          <SidebarInset className="min-w-0 px-4 py-6 sm:px-8">
+            <div className="mx-auto w-full max-w-[1800px]">
+              <Outlet />
+            </div>
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
+    </TooltipProvider>
   );
 }
 
@@ -73,7 +79,9 @@ function AppHeader({ withTrigger, children }: { withTrigger?: boolean; children?
           withTrigger ? "sm:pr-8 sm:pl-3" : "mx-auto max-w-[1800px] sm:px-8",
         )}
       >
-        {withTrigger && <SidebarTrigger />}
+        {withTrigger && (
+          <SidebarTrigger className="size-9 text-muted-foreground hover:text-foreground [&_svg]:size-5" />
+        )}
         <Link
           to="/"
           className="mr-2 flex cursor-pointer items-center gap-2 rounded-md font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -114,10 +122,18 @@ function AppHeader({ withTrigger, children }: { withTrigger?: boolean; children?
 
 const LibraryIcon = ({ kind }: { kind: Library["kind"] }) => (kind === "tv" ? <Tv /> : <Clapperboard />);
 
+/** Kinora's look on top of shadcn's SidebarMenuButton: taller rows, a primary icon on the current page. */
+const rowClass = cn(
+  "h-10 gap-3 px-3 font-medium text-sidebar-foreground/80 [&_svg]:size-[1.125rem]",
+  "hover:bg-sidebar-accent/60 focus-visible:ring-inset",
+  "aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:[&_svg]:text-primary",
+  "group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-[0.6875rem]!",
+);
+
 /**
- * Home and every library, Plex-style. The list scrolls on its own, so a
- * server with dozens of libraries still fits. Admins get a shortcut to manage
- * them.
+ * Home and every library, Plex-style, built from shadcn's Sidebar. The list
+ * scrolls on its own, so a server with dozens of libraries still fits. Admins
+ * get a shortcut to manage them.
  */
 function LibrarySidebar({ libraries }: { libraries: Library[] | null | undefined }) {
   const { t, i18n } = useTranslation();
@@ -129,66 +145,80 @@ function LibrarySidebar({ libraries }: { libraries: Library[] | null | undefined
   const count = new Intl.NumberFormat(i18n.language);
 
   return (
-    <Sidebar>
+    <Sidebar
+      collapsible="icon"
+      aria-label={t("nav.sidebar")}
+      className="top-(--kn-header-height) h-[calc(100svh-var(--kn-header-height))]! border-sidebar-border"
+    >
       {isMobile && <SidebarSheetHeader />}
-      <SidebarContent>
+      <SidebarContent className="gap-0 [scrollbar-color:var(--kn-sidebar-border)_transparent] [scrollbar-width:thin]">
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip={t("nav.home")}>
-                <NavLink to="/" end onClick={close}>
-                  <Home />
-                  <span>{t("nav.home")}</span>
-                </NavLink>
+              <SidebarMenuButton
+                className={rowClass}
+                tooltip={t("nav.home")}
+                render={<NavLink to="/" end onClick={close} />}
+              >
+                <Home />
+                <span>{t("nav.home")}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
-        <SidebarSeparator className="my-1" />
+        <SidebarSeparator className="mx-4 h-px" />
         <SidebarGroup>
-          <SidebarGroupLabel id="kn-sidebar-libraries">{t("nav.libraries")}</SidebarGroupLabel>
+          <SidebarGroupLabel
+            id="kn-sidebar-libraries"
+            className="px-3 font-semibold tracking-wider text-sidebar-muted-foreground uppercase"
+          >
+            {t("nav.libraries")}
+          </SidebarGroupLabel>
           {isAdmin && (
-            <SidebarGroupAction asChild>
-              <Link
-                to="/admin/libraries"
-                onClick={close}
-                aria-label={t("nav.manage_libraries")}
-                title={t("nav.manage_libraries")}
-              >
-                <Settings2 />
-              </Link>
+            <SidebarGroupAction
+              className="cursor-pointer text-sidebar-muted-foreground"
+              title={t("nav.manage_libraries")}
+              render={<Link to="/admin/libraries" onClick={close} aria-label={t("nav.manage_libraries")} />}
+            >
+              <Settings2 />
             </SidebarGroupAction>
           )}
           <SidebarMenu aria-labelledby="kn-sidebar-libraries">
             {!libraries &&
               [0, 1, 2].map((i) => (
                 <SidebarMenuItem key={i}>
-                  <SidebarMenuSkeleton />
+                  <SidebarMenuSkeleton showIcon className="h-10" />
                 </SidebarMenuItem>
               ))}
             {libraries?.map((lib) => (
               <SidebarMenuItem key={lib.id}>
-                <SidebarMenuButton asChild tooltip={lib.name}>
-                  <NavLink to={`/library/${lib.id}`} onClick={close}>
-                    <LibraryIcon kind={lib.kind} />
-                    <span>{lib.name}</span>
-                  </NavLink>
+                <SidebarMenuButton
+                  className={cn(rowClass, "pr-14")}
+                  tooltip={lib.name}
+                  render={<NavLink to={`/library/${lib.id}`} onClick={close} />}
+                >
+                  <LibraryIcon kind={lib.kind} />
+                  <span>{lib.name}</span>
                 </SidebarMenuButton>
-                <SidebarMenuBadge>{count.format(lib.item_count)}</SidebarMenuBadge>
+                <SidebarMenuBadge className="top-1/2! right-2 -translate-y-1/2 font-normal text-sidebar-muted-foreground">
+                  {count.format(lib.item_count)}
+                </SidebarMenuBadge>
               </SidebarMenuItem>
             ))}
             {libraries?.length === 0 &&
               (isAdmin ? (
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip={t("admin.libraries.add")}>
-                    <Link to="/admin/libraries" onClick={close}>
-                      <Plus />
-                      <span>{t("admin.libraries.add")}</span>
-                    </Link>
+                  <SidebarMenuButton
+                    className={rowClass}
+                    tooltip={t("admin.libraries.add")}
+                    render={<Link to="/admin/libraries" onClick={close} />}
+                  >
+                    <Plus />
+                    <span>{t("admin.libraries.add")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ) : (
-                <li className="px-3 py-2 text-sm text-sidebar-muted-foreground group-data-[collapsible=icon]/sidebar:hidden">
+                <li className="px-3 py-2 text-sm text-sidebar-muted-foreground group-data-[collapsible=icon]:hidden">
                   {t("admin.libraries.empty")}
                 </li>
               ))}

@@ -30,7 +30,8 @@
     "libraries": "Libraries",
     "manage_libraries": "Manage libraries",
     "sidebar": "Navigation",
-    "toggle_sidebar": "Show or hide the sidebar"
+    "toggle_sidebar": "Show or hide the sidebar",
+    "sidebar_description": "Home and your libraries"
   },
   "auth": {
     "username": "Username",

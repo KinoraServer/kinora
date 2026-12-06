@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` follows the theme's scheme (set by src/lib/theme.tsx), not the OS setting. */
+@custom-variant dark (&:where([data-scheme="dark"], [data-scheme="dark"] *));
+
 /*
  * Design tokens. Themes override these at runtime (see src/lib/theme.tsx);
  * the values here are the "Kinora" theme so the first paint looks right.
@@ -22,7 +25,7 @@
   --kn-destructive: #f2555a;
   --kn-radius: 0.75rem;
   --kn-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Library sidebar. Themes may set the first six; unset ones follow the tokens above. */
+  /* Library sidebar (components/shadcn/sidebar.tsx). Themes may set the first six; unset ones follow the tokens above. */
   --kn-sidebar: var(--kn-background);
   --kn-sidebar-foreground: var(--kn-foreground);
   --kn-sidebar-accent: var(--kn-accent);
@@ -31,8 +34,6 @@
   --kn-sidebar-width: 15rem;
   --kn-sidebar-muted-foreground: var(--kn-muted-foreground);
   --kn-sidebar-ring: var(--kn-ring);
-  --kn-sidebar-width-icon: 3.5rem;
-  --kn-sidebar-width-mobile: 18rem;
   --kn-header-height: 4rem;
   /* Video player knobs; a theme's "player.options" can override these. */
   --kn-player-bar-blur: 16px;
@@ -63,6 +64,14 @@
   --color-sidebar-accent-foreground: var(--kn-sidebar-accent-foreground);
   --color-sidebar-border: var(--kn-sidebar-border);
   --color-sidebar-ring: var(--kn-sidebar-ring);
+  --color-sidebar-primary: var(--kn-primary);
+  --color-sidebar-primary-foreground: var(--kn-primary-foreground);
+  /* Names shadcn/ui components use (components/shadcn), pointed at Kinora's tokens. */
+  --color-popover: var(--kn-card);
+  --color-popover-foreground: var(--kn-card-foreground);
+  --color-secondary: var(--kn-accent);
+  --color-secondary-foreground: var(--kn-accent-foreground);
+  --color-input: var(--kn-border);
   --radius-sm: calc(var(--kn-radius) - 4px);
   --radius-md: calc(var(--kn-radius) - 2px);
   --radius-lg: var(--kn-radius);

@@ -26,6 +26,7 @@ export function applyTheme(theme: Theme, root: HTMLElement = document.documentEl
   }
   root.style.colorScheme = theme.scheme;
   root.dataset.theme = theme.id;
+  root.dataset.scheme = theme.scheme;
 }
 
 /** Remove tokens a previous theme set, so missing tokens fall back to the defaults in index.css. */
